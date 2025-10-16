@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON 구구단 산성비</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Turret+Road:wght@500;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 네온 색상 변수 정의 */
+        :root {
+            --neon-pink: #ff00ff;
+            --neon-cyan: #00ffff;
+            --neon-lime: #7fff00;
+            --dark-background: #0a041f;
+            --glow-pink: 0 0 5px var(--neon-pink), 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink);
+            --glow-cyan: 0 0 5px var(--neon-cyan), 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+        }
+
+        body {
+            background-color: var(--dark-background);
+            font-family: 'Turret Road', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #fff;
+        }
+
+        .game-container {
+            width: 600px;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 10px;
+            background-color: rgba(10, 4, 31, 0.85);
+            box-shadow: var(--glow-cyan), inset 0 0 10px #00ffff4d;
+            position: relative; 
+            overflow: hidden;
+        }
+
+        .game-header {
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--neon-cyan);
+        }
+        
+        .game-header h1 {
+            font-size: 2.5em;
+            margin: 0;
+            color: var(--neon-pink);
+            text-shadow: var(--glow-pink);
+            animation: flicker 2s infinite alternate;
+        }
+
+        .game-header .info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.4em;
+            margin-top: 10px;
+            color: var(--neon-lime);
+            text-shadow: 0 0 5px var(--neon-lime);
+        }
+
+        .game-screen {
+            height: 700px;
+            position: relative;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .problem {
+            position: absolute;
+            font-size: 2em;
+            font-weight: 800;
+            color: var(--neon-cyan);
+            text-shadow: var(--glow-cyan);
+            padding: 5px 10px;
+            white-space: nowrap; /* 줄바꿈 방지 */
+        }
+
+        .input-area {
+            padding: 15px;
+            border-top: 2px solid var(--neon-cyan);
+        }
+
+        #answer-input {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.5em;
+            font-family: 'Turret Road', sans-serif;
+            font-weight: 800;
+            box-sizing: border-box;
+            text-align: center;
+            background-color: transparent;
+            border: 2px solid var(--neon-pink);
+            border-radius: 5px;
+            color: var(--neon-pink);
+            text-shadow: 0 0 5px var(--neon-pink);
+        }
+        
+        #answer-input:focus {
+            outline: none;
+            box-shadow: var(--glow-pink);
+        }
+
+        .game-over-screen {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.85);
+            padding: 40px;
+            border-radius: 10px;
+            border: 2px solid var(--neon-pink);
+            text-align: center;
+            width: 80%;
+            z-index: 10;
+        }
+        
+        .game-over-screen h2 {
+            font-size: 3em;
+            color: var(--neon-pink);
+            text-shadow: var(--glow-pink);
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #restart-button {
+            padding: 12px 25px;
+            font-size: 1.2em;
+            font-family: 'Turret Road', sans-serif;
+            cursor: pointer;
+            border: 2px solid var(--neon-lime);
+            border-radius: 5px;
+            background-color: transparent;
+            color: var(--neon-lime);
+            text-shadow: 0 0 5px var(--neon-lime);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        #restart-button:hover {
+            background-color: rgba(127, 255, 0, 0.2);
+            box-shadow: 0 0 10px var(--neon-lime);
+        }
+        
+        /* 제목 깜빡임 애니메이션 */
+        @keyframes flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% {
+                text-shadow:
+                0 0 4px var(--neon-pink),
+                0 0 11px var(--neon-pink),
+                0 0 19px var(--neon-pink),
+                0 0 40px var(--neon-pink),
+                0 0 80px #ff00de,
+                0 0 90px #ff00de;
+            }
+            20%, 24%, 55% {        
+                text-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <header class="game-header">
+            <h1>NEON 구구단</h1>
+            <div class="info">
+                <span>SCORE: <span id="score">0</span></span>
+                <span>LIVES: <span id="lives">5</span></span>
+            </div>
+        </header>
+        <div id="game-screen" class="game-screen">
+            <!-- 떨어지는 문제들이 여기에 추가됩니다 -->
+        </div>
+        <div class="input-area">
+            <input type="number" id="answer-input" placeholder="ANSWER" autofocus>
+        </div>
+        <div id="game-over" class="game-over-screen hidden">
+            <h2>GAME OVER</h2>
+            <p>FINAL SCORE: <span id="final-score">0</span></p>
+            <button id="restart-button">RESTART</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const gameScreen = document.getElementById('game-screen');
+            const answerInput = document.getElementById('answer-input');
+            const scoreDisplay = document.getElementById('score');
+            const livesDisplay = document.getElementById('lives');
+            const gameOverScreen = document.getElementById('game-over');
+            const finalScoreDisplay = document.getElementById('final-score');
+            const restartButton = document.getElementById('restart-button');
+
+            let score = 0;
+            let lives = 5;
+            let problems = []; // 화면에 보이는 문제들을 관리하는 배열
+            let gameInterval;
+            let problemSpeed = 1.5; // 초기 속도
+            let problemCreationTime = 1800; // 초기 문제 생성 간격 (ms)
+
+            // 게임 시작 함수
+            function startGame() {
+                score = 0;
+                lives = 5;
+                problemSpeed = 1.5;
+                problemCreationTime = 1800;
+                scoreDisplay.textContent = score;
+                livesDisplay.textContent = lives;
+                gameOverScreen.classList.add('hidden');
+                answerInput.disabled = false;
+                answerInput.value = '';
+                answerInput.focus();
+
+                gameInterval = setInterval(() => {
+                    createProblem();
+                }, problemCreationTime);
+
+                requestAnimationFrame(updateGameScreen);
+            }
+
+            // 문제 생성 함수
+            function createProblem() {
+                const num1 = Math.floor(Math.random() * 8) + 2; // 2~9
+                const num2 = Math.floor(Math.random() * 9) + 1; // 1~9
+                const answer = num1 * num2;
+                const problemText = `${num1} × ${num2}`;
+                
+                const problemElement = document.createElement('div');
+                problemElement.classList.add('problem');
+                problemElement.textContent = problemText;
+                problemElement.dataset.answer = answer; // 데이터 속성에 정답 저장
+                problemElement.style.top = '-50px'; // 화면 밖에서 시작
+                problemElement.style.left = `${Math.random() * (gameScreen.offsetWidth - 150)}px`; // 좌우 여백 확보
+
+                gameScreen.appendChild(problemElement);
+                problems.push(problemElement);
+            }
+
+            // 게임 화면 업데이트 (애니메이션)
+            function updateGameScreen() {
+                if (lives <= 0) return;
+
+                problems.forEach((problem, index) => {
+                    let topPosition = parseFloat(problem.style.top);
+                    problem.style.top = `${topPosition + problemSpeed}px`;
+
+                    if (topPosition > gameScreen.offsetHeight) {
+                        if (problem.parentNode === gameScreen) {
+                            gameScreen.removeChild(problem);
+                            problems.splice(index, 1);
+                            updateLives(-1);
+                        }
+                    }
+                });
+
+                requestAnimationFrame(updateGameScreen);
+            }
+            
+            // 정답 입력 처리
+            answerInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    const submittedAnswer = this.value;
+                    if (submittedAnswer === '') return;
+
+                    let solved = false;
+                    for (let i = problems.length - 1; i >= 0; i--) {
+                        if (problems[i].dataset.answer === submittedAnswer) {
+                            if (problems[i].parentNode === gameScreen) {
+                                gameScreen.removeChild(problems[i]);
+                                problems.splice(i, 1);
+                                updateScore(1);
+                                solved = true;
+                                break; 
+                            }
+                        }
+                    }
+                    this.value = '';
+                }
+            });
+
+            // 점수 업데이트 함수
+            function updateScore(point) {
+                score += point;
+                scoreDisplay.textContent = score;
+
+                // 점수에 따라 난이도 상승
+                if (score % 5 === 0 && problemSpeed < 7) {
+                    problemSpeed += 0.25;
+                }
+            }
+
+            // 생명 업데이트 함수
+            function updateLives(change) {
+                lives += change;
+                if (lives < 0) lives = 0;
+                livesDisplay.textContent = lives;
+
+                if (lives === 0) {
+                    endGame();
+                }
+            }
+
+            // 게임 종료 함수
+            function endGame() {
+                clearInterval(gameInterval);
+                
+                while (gameScreen.firstChild) {
+                    gameScreen.removeChild(gameScreen.firstChild);
+                }
+                problems = [];
+
+                finalScoreDisplay.textContent = score;
+                gameOverScreen.classList.remove('hidden');
+                answerInput.disabled = true;
+            }
+            
+            restartButton.addEventListener('click', () => {
+                startGame();
+            });
+
+            startGame();
+        });
+    </script>
+</body>
+</html>
